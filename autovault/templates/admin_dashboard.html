@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Vehicle Marketplace</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_dashboard.css') }}">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>AdminHub</span>
+                </div>
+                <button class="toggle-sidebar" id="toggleSidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="#dashboard" class="nav-link active" data-module="dashboard">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#users" class="nav-link" data-module="users">
+                            <i class="fas fa-users"></i>
+                            <span>User Management</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#products" class="nav-link" data-module="products">
+                            <i class="fas fa-box"></i>
+                            <span>Product Management</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#categories" class="nav-link" data-module="categories">
+                            <i class="fas fa-folder-tree"></i>
+                            <span>Categories</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#reports" class="nav-link" data-module="reports">
+                            <i class="fas fa-flag"></i>
+                            <span>Reports & Complaints</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#reviews" class="nav-link" data-module="reviews">
+                            <i class="fas fa-star"></i>
+                            <span>Reviews & Ratings</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#settings" class="nav-link" data-module="settings">
+                            <i class="fas fa-cog"></i>
+                            <span>System Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="/logout" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navigation Bar -->
+            <header class="top-navbar">
+                <div class="navbar-left">
+                    <h1 class="page-title">Dashboard</h1>
+                    <div class="breadcrumb">
+                        <span>Home</span>
+                        <i class="fas fa-chevron-right"></i>
+                        <span id="breadcrumb-current">Dashboard</span>
+                    </div>
+                </div>
+
+                <div class="navbar-right">
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="globalSearch" placeholder="Search...">
+                    </div>
+
+                    <div class="notifications">
+                        <button class="notification-btn" id="notificationBtn">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge">5</span>
+                        </button>
+                        <div class="notification-dropdown" id="notificationDropdown">
+                            <div class="notification-header">
+                                <h4>Notifications</h4>
+                                <a href="#">Mark all as read</a>
+                            </div>
+                            <div class="notification-list">
+                                <div class="notification-item unread">
+                                    <div class="notification-content">
+                                        <p><strong>New Report</strong></p>
+                                        <small>Product reported for fraud</small>
+                                    </div>
+                                    <small class="time">2 mins ago</small>
+                                </div>
+                                <div class="notification-item unread">
+                                    <div class="notification-content">
+                                        <p><strong>User Registration</strong></p>
+                                        <small>5 new users registered</small>
+                                    </div>
+                                    <small class="time">15 mins ago</small>
+                                </div>
+                                <div class="notification-item">
+                                    <div class="notification-content">
+                                        <p><strong>Low Stock Alert</strong></p>
+                                        <small>Featured ads quota low</small>
+                                    </div>
+                                    <small class="time">1 hour ago</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-profile">
+                        <button class="profile-btn" id="profileBtn">
+                            <img src="https://via.placeholder.com/40" alt="Admin" class="profile-pic">
+                            <div class="profile-info">
+                                <span class="profile-name">Admin User</span>
+                                <span class="profile-role">Administrator</span>
+                            </div>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="profile-dropdown" id="profileDropdown">
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-user"></i> My Profile
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-key"></i> Change Password
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-cog"></i> Settings
+                            </a>
+                            <hr>
+                            <a href="/logout" class="dropdown-item danger">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="content-area">
+                <!-- Dashboard Module -->
+                <section id="dashboard" class="module-content active">
+                    <!-- Stats Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon users">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Total Users</span>
+                                <span class="stat-value">1,234</span>
+                                <span class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i> 12% from last month
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon products">
+                                <i class="fas fa-box"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Total Products</span>
+                                <span class="stat-value">5,678</span>
+                                <span class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i> 8% from last month
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon active">
+                                <i class="fas fa-circle-notch"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Active Ads</span>
+                                <span class="stat-value">892</span>
+                                <span class="stat-change neutral">
+                                    <i class="fas fa-minus"></i> 0% from last month
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon sold">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Sold Items</span>
+                                <span class="stat-value">432</span>
+                                <span class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i> 5% from last month
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon reported">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Reported Listings</span>
+                                <span class="stat-value">23</span>
+                                <span class="stat-change negative">
+                                    <i class="fas fa-arrow-down"></i> 3% from last month
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon revenue">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Total Revenue</span>
+                                <span class="stat-value">$45.2K</span>
+                                <span class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i> 18% from last month
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analytics Section -->
+                    <div class="analytics-section">
+                        <div class="analytics-card">
+                            <div class="card-header">
+                                <h3>Sales Overview</h3>
+                                <div class="card-actions">
+                                    <select class="period-select">
+                                        <option>Last 7 Days</option>
+                                        <option>Last 30 Days</option>
+                                        <option>Last 90 Days</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="salesChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="analytics-card">
+                            <div class="card-header">
+                                <h3>User Growth</h3>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="userChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="analytics-card">
+                            <div class="card-header">
+                                <h3>Category Distribution</h3>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="analytics-card">
+                            <div class="card-header">
+                                <h3>Recent Activity</h3>
+                            </div>
+                            <div class="card-body activity-log">
+                                <div class="activity-item">
+                                    <div class="activity-icon success">
+                                        <i class="fas fa-check"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <p><strong>User Registration</strong></p>
+                                        <small>John Doe registered new account</small>
+                                    </div>
+                                    <small class="activity-time">5 mins ago</small>
+                                </div>
+
+                                <div class="activity-item">
+                                    <div class="activity-icon warning">
+                                        <i class="fas fa-exclamation"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <p><strong>Product Report</strong></p>
+                                        <small>Product #5432 reported as fraud</small>
+                                    </div>
+                                    <small class="activity-time">12 mins ago</small>
+                                </div>
+
+                                <div class="activity-item">
+                                    <div class="activity-icon info">
+                                        <i class="fas fa-info"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <p><strong>Product Sold</strong></p>
+                                        <small>Toyota Corolla 2020 marked as sold</small>
+                                    </div>
+                                    <small class="activity-time">25 mins ago</small>
+                                </div>
+
+                                <div class="activity-item">
+                                    <div class="activity-icon success">
+                                        <i class="fas fa-check"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <p><strong>Product Approved</strong></p>
+                                        <small>Honda Civic featured ad approved</small>
+                                    </div>
+                                    <small class="activity-time">1 hour ago</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- User Management Module -->
+                <section id="users" class="module-content">
+                    <div class="module-header">
+                        <h2>User Management</h2>
+                        <button class="btn btn-primary" id="addUserBtn">
+                            <i class="fas fa-plus"></i> Add User
+                        </button>
+                    </div>
+
+                    <div class="filters-section">
+                        <div class="filter-group">
+                            <input type="text" class="filter-input" placeholder="Search users...">
+                            <select class="filter-select">
+                                <option>All Status</option>
+                                <option>Active</option>
+                                <option>Inactive</option>
+                                <option>Blocked</option>
+                            </select>
+                            <select class="filter-select">
+                                <option>All Roles</option>
+                                <option>Buyer</option>
+                                <option>Seller</option>
+                                <option>Admin</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" class="select-all"></th>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Joined</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><input type="checkbox" class="row-checkbox"></td>
+                                    <td>
+                                        <div class="user-cell">
+                                            <img src="https://via.placeholder.com/32" alt="User">
+                                            <span>John Doe</span>
+                                        </div>
+                                    </td>
+                                    <td>john@example.com</td>
+                                    <td><span class="badge badge-buyer">Buyer</span></td>
+                                    <td><span class="badge badge-active">Active</span></td>
+                                    <td>Jan 15, 2024</td>
+                                    <td>
+                                        <button class="action-btn edit" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="action-btn view" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn danger" title="Block">
+                                            <i class="fas fa-ban"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox" class="row-checkbox"></td>
+                                    <td>
+                                        <div class="user-cell">
+                                            <img src="https://via.placeholder.com/32" alt="User">
+                                            <span>Jane Smith</span>
+                                        </div>
+                                    </td>
+                                    <td>jane@example.com</td>
+                                    <td><span class="badge badge-seller">Seller</span></td>
+                                    <td><span class="badge badge-active">Active</span></td>
+                                    <td>Feb 20, 2024</td>
+                                    <td>
+                                        <button class="action-btn edit" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="action-btn view" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn danger" title="Block">
+                                            <i class="fas fa-ban"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox" class="row-checkbox"></td>
+                                    <td>
+                                        <div class="user-cell">
+                                            <img src="https://via.placeholder.com/32" alt="User">
+                                            <span>Mike Johnson</span>
+                                        </div>
+                                    </td>
+                                    <td>mike@example.com</td>
+                                    <td><span class="badge badge-buyer">Buyer</span></td>
+                                    <td><span class="badge badge-inactive">Inactive</span></td>
+                                    <td>Mar 10, 2024</td>
+                                    <td>
+                                        <button class="action-btn edit" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="action-btn view" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn danger" title="Block">
+                                            <i class="fas fa-ban"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination">
+                        <button class="pagination-btn" disabled>
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="pagination-btn active">1</button>
+                        <button class="pagination-btn">2</button>
+                        <button class="pagination-btn">3</button>
+                        <button class="pagination-btn">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Product Management Module -->
+                <section id="products" class="module-content">
+                    <div class="module-header">
+                        <h2>Product Management</h2>
+                        <button class="btn btn-primary" id="addProductBtn">
+                            <i class="fas fa-plus"></i> Add Product
+                        </button>
+                    </div>
+
+                    <div class="filters-section">
+                        <div class="filter-group">
+                            <input type="text" class="filter-input" placeholder="Search products...">
+                            <select class="filter-select">
+                                <option>All Status</option>
+                                <option>Active</option>
+                                <option>Sold</option>
+                                <option>Pending</option>
+                                <option>Rejected</option>
+                            </select>
+                            <select class="filter-select">
+                                <option>All Categories</option>
+                                <option>Cars</option>
+                                <option>Motorcycles</option>
+                                <option>Trucks</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" class="select-all"></th>
+                                    <th>Product</th>
+                                    <th>Seller</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><input type="checkbox" class="row-checkbox"></td>
+                                    <td>
+                                        <div class="product-cell">
+                                            <img src="https://via.placeholder.com/40" alt="Product">
+                                            <span>Toyota Corolla 2020</span>
+                                        </div>
+                                    </td>
+                                    <td>John Doe</td>
+                                    <td>Cars</td>
+                                    <td>$12,500</td>
+                                    <td><span class="badge badge-active">Active</span></td>
+                                    <td>
+                                        <button class="action-btn edit" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="action-btn view" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn danger" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox" class="row-checkbox"></td>
+                                    <td>
+                                        <div class="product-cell">
+                                            <img src="https://via.placeholder.com/40" alt="Product">
+                                            <span>Honda Civic 2021</span>
+                                        </div>
+                                    </td>
+                                    <td>Jane Smith</td>
+                                    <td>Cars</td>
+                                    <td>$15,800</td>
+                                    <td><span class="badge badge-pending">Pending</span></td>
+                                    <td>
+                                        <button class="action-btn edit" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="action-btn view" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn danger" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination">
+                        <button class="pagination-btn" disabled>
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="pagination-btn active">1</button>
+                        <button class="pagination-btn">2</button>
+                        <button class="pagination-btn">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Categories Management Module -->
+                <section id="categories" class="module-content">
+                    <div class="module-header">
+                        <h2>Categories Management</h2>
+                        <button class="btn btn-primary" id="addCategoryBtn">
+                            <i class="fas fa-plus"></i> Add Category
+                        </button>
+                    </div>
+
+                    <div class="categories-grid">
+                        <div class="category-card">
+                            <div class="category-header">
+                                <h3>Cars</h3>
+                                <div class="category-actions">
+                                    <button class="action-btn edit" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn danger" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="category-stats">
+                                <span><strong>2,345</strong> Products</span>
+                                <span><strong>5</strong> Subcategories</span>
+                            </div>
+                            <div class="subcategories-list">
+                                <span class="sub-tag">Sedan</span>
+                                <span class="sub-tag">SUV</span>
+                                <span class="sub-tag">Coupe</span>
+                                <span class="sub-tag">Hatchback</span>
+                                <span class="sub-tag">Wagon</span>
+                            </div>
+                        </div>
+
+                        <div class="category-card">
+                            <div class="category-header">
+                                <h3>Motorcycles</h3>
+                                <div class="category-actions">
+                                    <button class="action-btn edit" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn danger" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="category-stats">
+                                <span><strong>567</strong> Products</span>
+                                <span><strong>3</strong> Subcategories</span>
+                            </div>
+                            <div class="subcategories-list">
+                                <span class="sub-tag">Sports</span>
+                                <span class="sub-tag">Cruiser</span>
+                                <span class="sub-tag">Touring</span>
+                            </div>
+                        </div>
+
+                        <div class="category-card">
+                            <div class="category-header">
+                                <h3>Trucks</h3>
+                                <div class="category-actions">
+                                    <button class="action-btn edit" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn danger" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="category-stats">
+                                <span><strong>892</strong> Products</span>
+                                <span><strong>4</strong> Subcategories</span>
+                            </div>
+                            <div class="subcategories-list">
+                                <span class="sub-tag">Pickup</span>
+                                <span class="sub-tag">Box Truck</span>
+                                <span class="sub-tag">Dump</span>
+                                <span class="sub-tag">Flatbed</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Reports & Complaints Module -->
+                <section id="reports" class="module-content">
+                    <div class="module-header">
+                        <h2>Reports & Complaints</h2>
+                    </div>
+
+                    <div class="filters-section">
+                        <div class="filter-group">
+                            <input type="text" class="filter-input" placeholder="Search reports...">
+                            <select class="filter-select">
+                                <option>All Status</option>
+                                <option>Pending</option>
+                                <option>In Progress</option>
+                                <option>Resolved</option>
+                                <option>Dismissed</option>
+                            </select>
+                            <select class="filter-select">
+                                <option>All Types</option>
+                                <option>Fraud</option>
+                                <option>Offensive Content</option>
+                                <option>Spam</option>
+                                <option>Duplicate</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Report ID</th>
+                                    <th>Product</th>
+                                    <th>Reported By</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>#RP001</td>
+                                    <td>Toyota Corolla</td>
+                                    <td>Jane Smith</td>
+                                    <td><span class="badge badge-danger">Fraud</span></td>
+                                    <td><span class="badge badge-warning">Pending</span></td>
+                                    <td>May 20, 2024</td>
+                                    <td>
+                                        <button class="action-btn view" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn warning" title="In Progress">
+                                            <i class="fas fa-clock"></i>
+                                        </button>
+                                        <button class="action-btn danger" title="Dismiss">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>#RP002</td>
+                                    <td>Honda Civic</td>
+                                    <td>John Doe</td>
+                                    <td><span class="badge badge-info">Spam</span></td>
+                                    <td><span class="badge badge-success">Resolved</span></td>
+                                    <td>May 18, 2024</td>
+                                    <td>
+                                        <button class="action-btn view" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn warning" title="In Progress">
+                                            <i class="fas fa-clock"></i>
+                                        </button>
+                                        <button class="action-btn danger" title="Dismiss">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination">
+                        <button class="pagination-btn" disabled>
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="pagination-btn active">1</button>
+                        <button class="pagination-btn">2</button>
+                        <button class="pagination-btn">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Reviews & Ratings Module -->
+                <section id="reviews" class="module-content">
+                    <div class="module-header">
+                        <h2>Reviews & Ratings</h2>
+                    </div>
+
+                    <div class="filters-section">
+                        <div class="filter-group">
+                            <input type="text" class="filter-input" placeholder="Search reviews...">
+                            <select class="filter-select">
+                                <option>All Ratings</option>
+                                <option>5 Stars</option>
+                                <option>4 Stars</option>
+                                <option>3 Stars</option>
+                                <option>2 Stars</option>
+                                <option>1 Star</option>
+                            </select>
+                            <select class="filter-select">
+                                <option>All Status</option>
+                                <option>Approved</option>
+                                <option>Pending</option>
+                                <option>Flagged</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="reviews-list">
+                        <div class="review-card">
+                            <div class="review-header">
+                                <div class="reviewer-info">
+                                    <img src="https://via.placeholder.com/40" alt="User">
+                                    <div>
+                                        <p><strong>John Doe</strong></p>
+                                        <small>Reviewed: Toyota Corolla 2020</small>
+                                    </div>
+                                </div>
+                                <div class="review-rating">
+                                    <span class="stars">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </span>
+                                    <span class="rating-value">5.0</span>
+                                </div>
+                            </div>
+                            <div class="review-content">
+                                <p>"Great car! Perfect condition, very responsive seller. Would buy again!"</p>
+                            </div>
+                            <div class="review-actions">
+                                <span class="review-date">2 days ago</span>
+                                <span class="badge badge-success">Approved</span>
+                                <button class="action-btn danger" title="Remove">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="review-card">
+                            <div class="review-header">
+                                <div class="reviewer-info">
+                                    <img src="https://via.placeholder.com/40" alt="User">
+                                    <div>
+                                        <p><strong>Jane Smith</strong></p>
+                                        <small>Reviewed: Honda Civic 2021</small>
+                                    </div>
+                                </div>
+                                <div class="review-rating">
+                                    <span class="stars">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="far fa-star"></i>
+                                        <i class="far fa-star"></i>
+                                    </span>
+                                    <span class="rating-value">3.0</span>
+                                </div>
+                            </div>
+                            <div class="review-content">
+                                <p>"Good car but delivery took longer than expected. Product was fine."</p>
+                            </div>
+                            <div class="review-actions">
+                                <span class="review-date">5 days ago</span>
+                                <span class="badge badge-warning">Pending Review</span>
+                                <button class="action-btn warning" title="Flag">
+                                    <i class="fas fa-flag"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings Module -->
+                <section id="settings" class="module-content">
+                    <div class="module-header">
+                        <h2>System Settings</h2>
+                    </div>
+
+                    <div class="settings-container">
+                        <div class="settings-section">
+                            <h3>General Settings</h3>
+                            <div class="setting-item">
+                                <label>Site Name</label>
+                                <input type="text" value="Vehicle Marketplace" class="setting-input">
+                            </div>
+                            <div class="setting-item">
+                                <label>Support Email</label>
+                                <input type="email" value="support@vehiclemarketplace.com" class="setting-input">
+                            </div>
+                            <div class="setting-item">
+                                <label>Maintenance Mode</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <h3>Commission Settings</h3>
+                            <div class="setting-item">
+                                <label>Commission Rate (%)</label>
+                                <input type="number" value="5" class="setting-input" min="0" max="100">
+                            </div>
+                            <div class="setting-item">
+                                <label>Featured Ad Price ($)</label>
+                                <input type="number" value="9.99" class="setting-input" min="0" step="0.01">
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <h3>Security Settings</h3>
+                            <div class="setting-item">
+                                <label>Require Email Verification</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <label>Enable Two-Factor Authentication</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary btn-lg">
+                            <i class="fas fa-save"></i> Save Settings
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="{{ url_for('static', filename='js/admin_dashboard.js') }}"></script>
+</body>
+</html>

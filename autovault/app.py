@@ -35,7 +35,9 @@ CURRENT_YEAR = datetime.now().year
 
 # ── Import & Register Blueprints ──────────────────────────────────────────────
 from vehicle_route import vehicle_bp
+from admin_route import admin_bp
 app.register_blueprint(vehicle_bp)
+app.register_blueprint(admin_bp)
 
 
 # ── DictCursor helper ──────────────────────────────────────────────────────────
