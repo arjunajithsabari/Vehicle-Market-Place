@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Sign Out{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card" style="text-align:center;max-width:440px">
+    <div style="font-size:4rem;margin-bottom:1.25rem">👋</div>
+    <div class="auth-title">SEE YOU SOON</div>
+    <p style="color:var(--muted);font-size:.9rem;line-height:1.7;margin:1rem 0 2rem">
+      {% if current_user %}Hi {{ current_user }}! {% endif %}
+      Are you sure you want to sign out of AutoVault?
+      Your listings will still be here when you return.
+    </p>
+    <div style="display:flex;gap:.75rem;justify-content:center">
+      <form method="POST" action="{{ url_for('signout_confirm') }}">
+        <button type="submit" class="btn btn-danger">Yes, Sign Out</button>
+      </form>
+      <a class="btn btn-ghost" href="{{ url_for('home') }}">Stay Signed In</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+
+<!-- ── HERO ── -->
+<section class="page-hero">
+  <div class="section-label">Who We Are</div>
+  <h1>ABOUT AUTOVAULT</h1>
+  <p>India's smartest vehicle marketplace — where buyers and sellers meet with complete pricing transparency.</p>
+</section>
+
+<div class="about-content container">
+
+  <!-- ── OUR STORY ── -->
+  <div class="about-grid">
+    <div class="about-text">
+      <h2>OUR STORY</h2>
+      <p>AutoVault was created out of a simple frustration — buying or selling a used vehicle in India felt like a gamble. Prices were opaque, negotiations were stressful, and neither buyers nor sellers had a reliable way to know what a vehicle was truly worth.</p>
+      <p>We decided to change that. AutoVault brings together a clean, easy-to-use vehicle marketplace with a powerful depreciation engine that calculates the real current value of any vehicle — instantly and for free.</p>
+      <p>Whether you're buying your first car or selling an old motorcycle, AutoVault gives you the confidence to make the right deal at the right price.</p>
+    </div>
+    <div class="about-visual">
+      <div class="av-stat">
+        <div class="av-icon">🚗</div>
+        <div class="av-text">
+          <strong>2,400+ Listings</strong>
+          <span>Verified vehicles across India</span>
+        </div>
+      </div>
+      <div class="av-stat">
+        <div class="av-icon">👥</div>
+        <div class="av-text">
+          <strong>18,000+ Happy Users</strong>
+          <span>Buyers and sellers nationwide</span>
+        </div>
+      </div>
+      <div class="av-stat">
+        <div class="av-icon">📊</div>
+        <div class="av-text">
+          <strong>98% Valuation Accuracy</strong>
+          <span>Trusted depreciation calculations</span>
+        </div>
+      </div>
+      <div class="av-stat">
+        <div class="av-icon">🆓</div>
+        <div class="av-text">
+          <strong>Zero Fees</strong>
+          <span>Free to list, free to browse</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── WHAT WE OFFER ── -->
+  <div class="about-section">
+    <div class="section-label">What We Do</div>
+    <div class="section-title" style="font-size:2rem;margin-bottom:1.5rem">WHAT WE OFFER</div>
+    <div class="offer-grid">
+      <div class="offer-card">
+        <div class="o-icon">📉</div>
+        <h3>Depreciation Calculator</h3>
+        <p>Enter any vehicle's details and instantly get its estimated current market value — factoring in age, mileage, fuel type, and condition.</p>
+      </div>
+      <div class="offer-card">
+        <div class="o-icon">🏪</div>
+        <h3>Live Marketplace</h3>
+        <p>Browse thousands of verified vehicle listings. Filter by brand, fuel type, price, age, and condition to find exactly what you need.</p>
+      </div>
+      <div class="offer-card">
+        <div class="o-icon">📝</div>
+        <h3>Free Listings</h3>
+        <p>Sell your vehicle for free. Fill in the details, get an instant depreciation estimate, and go live on the marketplace in minutes.</p>
+      </div>
+      <div class="offer-card">
+        <div class="o-icon">🔒</div>
+        <h3>Secure Platform</h3>
+        <p>Your data is protected with encrypted passwords and secure sessions. Buyer contact details stay private until you choose to connect.</p>
+      </div>
+      <div class="offer-card">
+        <div class="o-icon">⚡</div>
+        <h3>EV Support</h3>
+        <p>Dedicated Electric Vehicle filters and battery-adjusted depreciation models — because the EV market needs smarter tools.</p>
+      </div>
+      <div class="offer-card">
+        <div class="o-icon">📱</div>
+        <h3>Mobile Friendly</h3>
+        <p>AutoVault works seamlessly on phones, tablets, and desktops — browse and list from anywhere, anytime.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HOW DEPRECIATION WORKS ── -->
+  <div class="about-section dep-section">
+    <div class="dep-text">
+      <div class="section-label">Our Engine</div>
+      <div class="section-title" style="font-size:2rem;margin-bottom:1rem">HOW WE CALCULATE VALUE</div>
+      <p style="color:var(--muted);line-height:1.8;font-size:.95rem;margin-bottom:1.5rem">Our depreciation model is built on industry-standard formulas used by insurers and dealers — now available to everyone for free.</p>
+      <ul class="dep-list">
+        <li><span class="dl-key">Base rate</span><span class="dl-val">15% in Year 1, then 10% per year</span></li>
+        <li><span class="dl-key">Mileage</span><span class="dl-val">Extra penalty if driven beyond 15,000 km/yr</span></li>
+        <li><span class="dl-key">Condition</span><span class="dl-val">Excellent saves 2%, Poor adds 10%</span></li>
+        <li><span class="dl-key">Fuel type</span><span class="dl-val">Electric vehicles carry a 3% extra adjustment</span></li>
+        <li><span class="dl-key">Floor</span><span class="dl-val">Minimum 20% residual value always retained</span></li>
+      </ul>
+      <a class="btn btn-outline-accent" href="{{ url_for('calculator') }}" style="margin-top:1.5rem">Try the Calculator →</a>
+    </div>
+    <div class="dep-visual">
+      <div class="dv-title">SAMPLE DEPRECIATION</div>
+      <div class="dv-subtitle">₹12,00,000 Petrol SUV · Good condition</div>
+      <div class="dv-bars">
+        {% set vals = [1200000, 1020000, 900000, 800000, 720000, 650000, 590000] %}
+        {% set yrs  = [2019, 2020, 2021, 2022, 2023, 2024, 2025] %}
+        {% for i in range(vals|length) %}
+        <div class="dv-col">
+          <div class="dv-val">{{ (vals[i] / 100000)|round(1) }}L</div>
+          <div class="dv-bar" style="height:{{ ((vals[i] / 1200000) * 120)|round|int }}px"></div>
+          <div class="dv-year">{{ yrs[i] }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ── OUR VALUES ── -->
+  <div class="about-section">
+    <div class="section-label">What Drives Us</div>
+    <div class="section-title" style="font-size:2rem;margin-bottom:1.5rem">OUR VALUES</div>
+    <div class="values-grid">
+      <div class="value-card">
+        <div class="vc-num">01</div>
+        <h3>Transparency</h3>
+        <p>Every price on AutoVault is backed by real depreciation data — no hidden markups, no guesswork.</p>
+      </div>
+      <div class="value-card">
+        <div class="vc-num">02</div>
+        <h3>Fairness</h3>
+        <p>We believe every Indian deserves access to the same pricing tools that professionals use.</p>
+      </div>
+      <div class="value-card">
+        <div class="vc-num">03</div>
+        <h3>Simplicity</h3>
+        <p>Complex calculations, simple interface. Powerful tools that anyone can use without training.</p>
+      </div>
+      <div class="value-card">
+        <div class="vc-num">04</div>
+        <h3>Trust</h3>
+        <p>Secure accounts, verified listings, and honest data — because trust is the foundation of every good deal.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CTA ── -->
+  <div class="about-cta">
+    <h2>READY TO GET STARTED?</h2>
+    <p>Join thousands of smart buyers and sellers across India who trust AutoVault for fair, transparent vehicle transactions.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2rem">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('marketplace') }}">🚗 Browse Vehicles</a>
+      <a class="btn btn-ghost btn-lg" href="{{ url_for('contact') }}">✉️ Contact Us</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── PAGE STYLES ── -->
+<style>
+.about-content { padding: 3rem 0 6rem }
+.about-section  { margin-bottom: 5rem }
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: start;
+  margin-bottom: 5rem;
+}
+@media(max-width:768px){ .about-grid{ grid-template-columns:1fr; gap:2rem } }
+
+.about-text h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.5rem; letter-spacing: 3px; margin-bottom: 1rem;
+}
+.about-text p { color:var(--muted); line-height:1.85; font-size:.95rem; margin-bottom:1rem }
+
+.about-visual {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 24px; padding: 2rem;
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.av-stat {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface2); border-radius: 12px;
+  border: 1px solid var(--border); transition: border-color .2s;
+}
+.av-stat:hover { border-color: var(--accent) }
+.av-icon { font-size: 1.8rem; flex-shrink: 0 }
+.av-text strong { display: block; font-size: 1rem; font-weight: 700 }
+.av-text span   { font-size: .78rem; color: var(--muted) }
+
+.offer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
+  gap: 1.25rem;
+}
+.offer-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 1.75rem; transition: all .25s;
+}
+.offer-card:hover { border-color:var(--border2); transform:translateY(-4px); box-shadow:0 12px 32px rgba(0,0,0,.4) }
+.o-icon  { font-size: 2rem; margin-bottom: .85rem }
+.offer-card h3 { font-weight: 700; font-size: 1rem; margin-bottom: .5rem }
+.offer-card p  { color: var(--muted); font-size: .875rem; line-height: 1.7 }
+
+.dep-section {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 24px; padding: 3rem;
+}
+@media(max-width:768px){ .dep-section{ grid-template-columns:1fr; padding:2rem } }
+
+.dep-list { list-style: none; display: flex; flex-direction: column; gap: .6rem }
+.dep-list li {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: .6rem .9rem; background: var(--surface2); border-radius: 8px;
+  font-size: .85rem; gap: 1rem;
+}
+.dl-key { color: var(--muted); flex-shrink: 0 }
+.dl-val { font-weight: 600; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: .78rem }
+
+.dep-visual { background: var(--surface2); border-radius: 16px; padding: 1.75rem }
+.dv-title    { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 2px; color: var(--accent3); margin-bottom: .25rem }
+.dv-subtitle { font-size: .72rem; color: var(--muted); margin-bottom: 1.5rem }
+.dv-bars     { display: flex; align-items: flex-end; gap: .5rem; height: 140px }
+.dv-col      { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .3rem }
+.dv-val      { font-size: .55rem; color: var(--muted2); font-family: 'JetBrains Mono', monospace }
+.dv-bar      { width: 100%; border-radius: 4px 4px 0 0; background: linear-gradient(to top, var(--accent2), var(--accent)); min-height: 4px }
+.dv-year     { font-size: .58rem; color: var(--muted); font-family: 'JetBrains Mono', monospace }
+
+.values-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px,1fr));
+  gap: 1.25rem;
+}
+.value-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 2rem 1.75rem; transition: all .25s;
+}
+.value-card:hover { border-color: var(--accent); transform: translateY(-3px) }
+.vc-num { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; color: var(--accent); opacity: .15; line-height: 1; margin-bottom: .25rem }
+.value-card h3 { font-weight: 700; font-size: 1.05rem; margin-bottom: .5rem }
+.value-card p  { color: var(--muted); font-size: .875rem; line-height: 1.7 }
+
+.about-cta {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 24px; padding: 4rem 2rem; text-align: center;
+  position: relative; overflow: hidden;
+}
+.about-cta::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 60% at 50% 100%, rgba(232,255,62,.05), transparent);
+  pointer-events: none;
+}
+.about-cta h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(1.8rem, 4vw, 3rem); letter-spacing: 4px; margin-bottom: .75rem;
+}
+.about-cta p { color: var(--muted); font-size: .95rem; max-width: 480px; margin: 0 auto }
+</style>
+
+{% endblock %}

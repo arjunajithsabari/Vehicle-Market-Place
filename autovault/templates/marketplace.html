@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %}Marketplace{% endblock %}
+
+{% block content %}
+<div class="market-wrap container">
+
+  <!-- Filter Bar -->
+  <form class="filter-bar" method="GET" action="{{ url_for('marketplace') }}">
+    <div class="filter-field">
+      <label>Brand</label>
+      <select name="brand">
+        <option value="">All Brands</option>
+        {% for b in brands %}<option value="{{ b }}" {% if filters.brand==b %}selected{% endif %}>{{ b }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="filter-field">
+      <label>Fuel Type</label>
+      <select name="fuel">
+        <option value="">All</option>
+        {% for f in ['Petrol','Diesel','Electric','CNG','Hybrid'] %}
+        <option value="{{ f }}" {% if filters.fuel==f %}selected{% endif %}>{{ f }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-field">
+      <label>Max Price (₹)</label>
+      <input type="number" name="max_price" placeholder="e.g. 1500000" value="{{ filters.max_price }}"/>
+    </div>
+    <div class="filter-field">
+      <label>Max Age (yrs)</label>
+      <input type="number" name="max_age" placeholder="e.g. 5" value="{{ filters.max_age }}"/>
+    </div>
+    <div class="filter-field">
+      <label>Condition</label>
+      <select name="condition">
+        <option value="">All</option>
+        {% for c in ['Excellent','Good','Fair','Poor'] %}
+        <option value="{{ c }}" {% if filters.condition==c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="align-self:flex-end;display:flex;gap:.5rem">
+      <button type="submit" class="btn btn-primary">Search</button>
+      <a class="btn btn-ghost" href="{{ url_for('marketplace') }}">Clear</a>
+    </div>
+  </form>
+
+  <!-- Header -->
+  <div class="section-hdr">
+    <h2 class="section-title" style="font-size:1.8rem">AVAILABLE VEHICLES</h2>
+    <div style="display:flex;gap:.75rem;align-items:center">
+      <span class="count-pill">{{ vehicles|length }} listing{{ 's' if vehicles|length != 1 }}</span>
+      {% if current_user %}<a class="btn btn-primary" href="{{ url_for('list_vehicle') }}">+ List Vehicle</a>{% endif %}
+    </div>
+  </div>
+
+  <!-- Grid -->
+  {% if vehicles %}
+  <div class="vehicle-grid">
+    {% for v in vehicles %}
+
+    {# ── Pick image: use cover image, fallback to primary image, then generic ── #}
+    {% if v.cover_image %}
+      {% set car_img = '/' + v.cover_image %}
+    {% elif v.image_path %}
+      {% set car_img = '/' + v.image_path %}
+    {% else %}
+      {# Fallback to generic car image if no uploaded image #}
+      {% set car_img = 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=600&q=80' %}
+    {% endif %}
+
+    <a class="vcard" href="{{ url_for('vehicle_detail', vid=v.id) }}">
+      <!-- Car Image -->
+      <div class="vcard-img">
+        <img src="{{ car_img }}"
+             alt="{{ v.brand }} {{ v.model }}"
+             loading="lazy"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+        <!-- Fallback if image fails -->
+        <div class="vcard-img-fallback" style="display:none">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 36L14 20H50L56 36V48H8V36Z" stroke="#4a4f6a" stroke-width="2" fill="#1e2230"/>
+            <path d="M14 20L18 10H46L50 20" stroke="#4a4f6a" stroke-width="2"/>
+            <circle cx="18" cy="48" r="6" fill="#252837" stroke="#4a4f6a" stroke-width="2"/>
+            <circle cx="46" cy="48" r="6" fill="#252837" stroke="#4a4f6a" stroke-width="2"/>
+            <rect x="20" y="22" width="10" height="8" rx="1" fill="#3a3f52"/>
+            <rect x="34" y="22" width="10" height="8" rx="1" fill="#3a3f52"/>
+          </svg>
+        </div>
+        <div class="vcard-fuel-badge">{{ v.fuel_type }}</div>
+        <!-- Condition ribbon -->
+        <div class="vcard-cond-ribbon cond-{{ v.condition | lower }}">{{ v.condition }}</div>
+      </div>
+
+      <div class="vcard-body">
+        <div class="vcard-title">{{ v.brand }} {{ v.model }}</div>
+        <div class="vcard-sub">
+          <span>📅 {{ v.year }}</span>
+          <span>·</span>
+          <span>🛣️ {{ '{:,}'.format(v.mileage_km) }} km</span>
+          <span>·</span>
+          <span>📍 {{ v.location or 'India' }}</span>
+        </div>
+        <div class="vcard-price">
+          ₹{{ '{:,.0f}'.format(v.ask) }}
+          <small>Market value: ₹{{ '{:,.0f}'.format(v.cur_val) }}</small>
+        </div>
+        <div class="vcard-tags">
+          <span class="vtag {{ 'g' if v.condition in ['Excellent','Good'] else 'w' if v.condition=='Fair' else 'r' }}">{{ v.condition }}</span>
+          <span class="vtag">{{ v.age }} yr{{ 's' if v.age != 1 }}</span>
+          <span class="vtag {{ 'r' if v.dep_pct > 40 else 'w' if v.dep_pct > 25 else 'g' }}">−{{ v.dep_pct }}% dep</span>
+        </div>
+        <div class="dep-bar-wrap">
+          <div class="dep-bar-hdr"><span>Value retained</span><span>{{ v.ret_pct }}%</span></div>
+          <div class="dep-track"><div class="dep-fill" style="width:{{ v.ret_pct }}%"></div></div>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <div class="es-icon">🔍</div>
+    <h3>No vehicles found</h3>
+    <p>Try adjusting your filters or <a href="{{ url_for('marketplace') }}">clear all</a>.</p>
+  </div>
+  {% endif %}
+
+</div>
+
+<style>
+/* ── Card image ── */
+.vcard-img {
+  height: 200px;
+  background: var(--surface2);
+  position: relative;
+  overflow: hidden;
+}
+.vcard-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .4s ease;
+}
+.vcard:hover .vcard-img img {
+  transform: scale(1.05);
+}
+.vcard-img::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 60px;
+  background: linear-gradient(to top, rgba(7,8,12,.85), transparent);
+  pointer-events: none;
+}
+.vcard-img-fallback {
+  width: 100%; height: 100%;
+  align-items: center; justify-content: center;
+  background: var(--surface2);
+}
+
+/* ── Fuel badge ── */
+.vcard-fuel-badge {
+  position: absolute;
+  top: .75rem; right: .75rem;
+  background: rgba(7,8,12,.75);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: .65rem; font-weight: 700;
+  padding: .25rem .65rem;
+  border-radius: 100px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  z-index: 2;
+}
+
+/* ── Condition ribbon ── */
+.vcard-cond-ribbon {
+  position: absolute;
+  top: .75rem; left: .75rem;
+  font-size: .62rem; font-weight: 700;
+  padding: .22rem .6rem;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  z-index: 2;
+}
+.cond-excellent { background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.4); color: #22c55e }
+.cond-good      { background: rgba(34,197,94,.1);  border: 1px solid rgba(34,197,94,.3); color: #22c55e }
+.cond-fair      { background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.35); color: #f59e0b }
+.cond-poor      { background: rgba(255,68,85,.1);  border: 1px solid rgba(255,68,85,.35);  color: #ff4455 }
+
+/* ── Sub text icons ── */
+.vcard-sub {
+  color: var(--muted);
+  font-size: .8rem;
+  margin-bottom: .9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+  align-items: center;
+}
+</style>
+
+{% endblock %}

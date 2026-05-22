@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-bg-orb o1"></div>
+  <div class="auth-bg-orb o2"></div>
+  <div class="auth-card">
+    <div class="auth-logo"><span class="lo1">Auto</span><span class="lo2">Vault</span></div>
+    <div class="auth-title">WELCOME BACK</div>
+    <div class="auth-sub">Sign in to your account to continue</div>
+
+    <form method="POST" action="{{ url_for('signin') }}" novalidate>
+      <div class="form-group">
+        <label>Email Address</label>
+        <div class="input-icon">
+          <span class="icon">📧</span>
+          <input type="email" name="email" placeholder="you@example.com" required autocomplete="email"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-icon">
+          <span class="icon">🔒</span>
+          <input type="password" name="password" placeholder="••••••••" required autocomplete="current-password"/>
+        </div>
+      </div>
+      <div class="form-row-between">
+        <label class="checkbox-wrap"><input type="checkbox" name="remember"/><span>Remember me</span></label>
+        <span class="text-accent" style="font-size:.83rem;cursor:pointer">Forgot password?</span>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full btn-lg" style="margin-top:1rem">Sign In →</button>
+    </form>
+
+    <div class="auth-footer">Don't have an account? <a href="{{ url_for('signup') }}">Sign up free</a></div>
+
+    <div class="auth-divider"><span>demo account</span></div>
+    <div class="demo-hint">Email: <code>demo@autovault.in</code> · Password: <code>demo1234</code></div>
+  </div>
+</div>
+{% endblock %}

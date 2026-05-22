@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}My Listings{% endblock %}
+{% block content %}
+<div class="container" style="padding:2.5rem 1.5rem 5rem">
+  <div class="section-label">Your Account</div>
+  <h2 class="section-title" style="font-size:2.5rem">MY LISTINGS</h2>
+  <p style="color:var(--muted);margin-bottom:2rem">Vehicles you've listed on AutoVault</p>
+
+  {% if vehicles %}
+  <div class="vehicle-grid">
+    {% for v in vehicles %}
+    <div class="vcard" style="cursor:default">
+      <a href="{{ url_for('vehicle_detail', vid=v.id) }}" style="text-decoration:none;color:inherit">
+        <!-- Car Image -->
+        <div class="vcard-img">
+          {% if v.cover_image %}
+            <img src="/{{ v.cover_image }}" 
+                 alt="{{ v.brand }} {{ v.model }}"
+                 style="width:100%;height:100%;object-fit:cover;display:block"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+            <!-- Fallback if image fails -->
+            <span style="display:none">{{ v.emoji or '🚗' }}</span>
+          {% elif v.image_path %}
+            <img src="/{{ v.image_path }}" 
+                 alt="{{ v.brand }} {{ v.model }}"
+                 style="width:100%;height:100%;object-fit:cover;display:block"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+            <!-- Fallback if image fails -->
+            <span style="display:none">{{ v.emoji or '🚗' }}</span>
+          {% else %}
+            <span>{{ v.emoji or '🚗' }}</span>
+          {% endif %}
+          <div class="vcard-fuel-badge">{{ v.fuel_type }}</div>
+        </div>
+        <div class="vcard-body">
+          <div class="vcard-title">{{ v.brand }} {{ v.model }}</div>
+          <div class="vcard-sub">{{ v.year }} · {{ '{:,}'.format(v.mileage_km) }} km</div>
+          <div class="vcard-price">₹{{ '{:,.0f}'.format(v.cur_val) }}<small>−{{ v.dep_pct }}% depreciated</small></div>
+          <div class="vcard-tags"><span class="vtag g">{{ v.condition }}</span><span class="vtag">{{ v.age }} yr{{ 's' if v.age!=1 }}</span></div>
+        </div>
+      </a>
+      <div style="padding:0 1.25rem 1.25rem;display:flex;gap:.5rem">
+        <a class="btn btn-ghost" href="{{ url_for('vehicle_detail', vid=v.id) }}" style="flex:1;text-align:center;font-size:.82rem">View</a>
+        <form method="POST" action="{{ url_for('delete_vehicle', vid=v.id) }}" onsubmit="return confirm('Remove this listing?')">
+          <button type="submit" class="btn btn-danger" style="font-size:.82rem">Remove</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="es-icon">📋</div>
+    <h3>No listings yet</h3>
+    <p>You haven't listed any vehicles. <a href="{{ url_for('list_vehicle') }}" class="text-accent">List your first vehicle →</a></p>
+  </div>
+  {% endif %}
+
+  <div style="margin-top:2rem">
+    <a class="btn btn-primary" href="{{ url_for('list_vehicle') }}">+ List New Vehicle</a>
+  </div>
+</div>
+{% endblock %}

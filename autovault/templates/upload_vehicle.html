@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>AutoVault – Upload Vehicle</title>
+  <style>
+    :root {
+      --blue: #1565C0;
+      --blue-light: #1976D2;
+      --red: #C62828;
+      --red-light: #E53935;
+      --gray-label: #757575;
+      --gray-border: #BDBDBD;
+      --gray-light: #F5F5F5;
+      --black: #212121;
+      --white: #FFFFFF;
+      --success: #2E7D32;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Roboto', 'Segoe UI', sans-serif;
+      background: var(--white);
+      color: var(--black);
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    /* ── Top Bar ─────────────────────────────── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid #E0E0E0;
+      background: var(--white);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar .back-btn {
+      background: none; border: none; cursor: pointer;
+      font-size: 22px; color: var(--black); padding: 4px 8px 4px 0;
+      line-height: 1;
+    }
+    .topbar h1 { font-size: 18px; font-weight: 500; color: var(--black); }
+
+    /* ── Progress Bar ────────────────────────── */
+    .progress-wrap {
+      background: #E3F2FD;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .progress-bar-bg {
+      flex: 1; height: 4px; background: #BBDEFB; border-radius: 2px;
+    }
+    .progress-bar-fill {
+      height: 100%; width: 60%; background: var(--blue); border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+    .progress-label { font-size: 12px; color: var(--blue); font-weight: 500; white-space: nowrap; }
+
+    /* ── Section Header ──────────────────────── */
+    .section-header {
+      padding: 20px 16px 4px;
+    }
+    .section-header .category { font-size: 18px; font-weight: 700; color: var(--black); }
+    .section-header .sub { font-size: 13px; color: var(--gray-label); margin-top: 2px; }
+
+    /* ── Form Body ───────────────────────────── */
+    .form-body { padding: 0 16px 100px; }
+
+    /* ── Image Upload ────────────────────────── */
+    .image-upload-section {
+      margin: 20px 0 8px;
+    }
+    .image-upload-section .field-label {
+      font-size: 14px; color: var(--black); font-weight: 500; margin-bottom: 10px;
+    }
+    .image-upload-section .field-label span { color: var(--red-light); }
+
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .img-slot {
+      aspect-ratio: 1;
+      border: 1.5px dashed var(--gray-border);
+      border-radius: 8px;
+      background: var(--gray-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .img-slot:hover { border-color: var(--blue); background: #E3F2FD; }
+    .img-slot.primary { border-color: var(--blue); border-style: solid; }
+    .img-slot.primary .slot-label { color: var(--blue); }
+    .img-slot .slot-icon { font-size: 24px; color: var(--gray-border); margin-bottom: 4px; }
+    .img-slot.primary .slot-icon { color: var(--blue); }
+    .img-slot .slot-label { font-size: 10px; color: var(--gray-label); text-align: center; line-height: 1.3; }
+
+    .img-slot input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer;
+    }
+
+    .img-slot .preview-img {
+      position: absolute; inset: 0;
+      object-fit: cover; width: 100%; height: 100%; border-radius: 7px;
+    }
+    .img-slot .remove-btn {
+      position: absolute; top: 4px; right: 4px;
+      background: rgba(0,0,0,0.55); color: #fff; border: none;
+      border-radius: 50%; width: 20px; height: 20px; font-size: 12px;
+      cursor: pointer; display: none; align-items: center; justify-content: center;
+      z-index: 2;
+    }
+    .img-slot:hover .remove-btn { display: flex; }
+
+    .primary-badge {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: var(--blue); color: #fff; font-size: 9px;
+      text-align: center; padding: 2px 0; font-weight: 600; letter-spacing: 0.5px;
+    }
+
+    .upload-tip {
+      margin-top: 8px; font-size: 11px; color: var(--gray-label);
+      line-height: 1.5;
+    }
+
+    /* ── Field ───────────────────────────────── */
+    .field {
+      position: relative;
+      margin-top: 24px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: none;
+      border-bottom: 1.5px solid var(--gray-border);
+      background: transparent;
+      font-size: 15px;
+      color: var(--black);
+      padding: 20px 0 6px;
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+    .field select { appearance: none; cursor: pointer; }
+    .field textarea { resize: none; padding-top: 22px; line-height: 1.5; }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-bottom-color: var(--blue);
+    }
+    .field input:focus + label,
+    .field select:focus + label,
+    .field textarea:focus + label,
+    .field input:not(:placeholder-shown) + label,
+    .field select:not(:invalid) + label,
+    .field textarea:not(:placeholder-shown) + label {
+      top: 2px; font-size: 11px; color: var(--blue);
+    }
+    .field input.has-value + label,
+    .field select.has-value + label,
+    .field textarea.has-value + label {
+      top: 2px; font-size: 11px; color: var(--gray-label);
+    }
+
+    .field label {
+      position: absolute;
+      top: 20px; left: 0;
+      font-size: 15px; color: var(--gray-label);
+      transition: top 0.15s, font-size 0.15s, color 0.15s;
+      pointer-events: none;
+    }
+    .field label .req { color: var(--red-light); }
+
+    .field.error input,
+    .field.error select,
+    .field.error textarea {
+      border-bottom-color: var(--red-light);
+    }
+    .field.error label { color: var(--red-light); }
+
+    .error-msg {
+      display: none;
+      font-size: 11px; color: var(--red-light);
+      margin-top: 4px;
+    }
+    .field.error .error-msg { display: block; }
+
+    .char-count {
+      position: absolute; right: 0; bottom: 6px;
+      font-size: 11px; color: var(--gray-label);
+    }
+    .field.error .char-count { color: var(--red-light); }
+
+    .select-arrow {
+      position: absolute; right: 0; top: 22px;
+      pointer-events: none; font-size: 12px; color: var(--gray-label);
+    }
+
+    /* ── Toggle Buttons ──────────────────────── */
+    .toggle-group { margin-top: 20px; }
+    .toggle-group .toggle-label {
+      font-size: 13px; color: var(--gray-label); margin-bottom: 10px;
+    }
+    .toggle-btns {
+      display: flex; gap: 10px;
+    }
+    .toggle-btn {
+      flex: 1; padding: 11px 0;
+      border: 1.5px solid var(--gray-border);
+      border-radius: 6px; background: var(--white);
+      font-size: 14px; color: var(--black);
+      cursor: pointer; transition: all 0.18s;
+      font-family: inherit; font-weight: 400;
+    }
+    .toggle-btn.active {
+      border-color: var(--blue);
+      color: var(--blue);
+      font-weight: 500;
+      background: #E3F2FD;
+    }
+
+    /* ── Divider ─────────────────────────────── */
+    .section-divider {
+      margin: 28px 0 0;
+      border: none;
+      border-top: 6px solid var(--gray-light);
+    }
+    .section-title {
+      padding: 18px 0 0;
+      font-size: 15px; font-weight: 600; color: var(--black);
+      border-bottom: 1px solid #E0E0E0;
+      padding-bottom: 12px;
+    }
+    .section-title .sub-text {
+      font-size: 12px; color: var(--gray-label); font-weight: 400; margin-top: 2px;
+    }
+
+    /* ── Price Row ───────────────────────────── */
+    .price-row {
+      display: flex; align-items: flex-end; gap: 8px;
+    }
+    .price-prefix {
+      font-size: 18px; font-weight: 600; color: var(--black);
+      padding-bottom: 8px; flex-shrink: 0;
+    }
+    .price-field { flex: 1; }
+
+    /* ── Checkbox ────────────────────────────── */
+    .check-row {
+      display: flex; align-items: center; gap: 10px;
+      margin-top: 16px;
+    }
+    .check-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--blue); }
+    .check-row label {
+      font-size: 13px; color: var(--black); cursor: pointer;
+    }
+
+    /* ── Submit Button ───────────────────────── */
+    .submit-bar {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px;
+      padding: 12px 16px;
+      background: var(--white);
+      border-top: 1px solid #E0E0E0;
+    }
+    .submit-btn {
+      width: 100%; padding: 14px;
+      background: var(--blue); color: var(--white);
+      border: none; border-radius: 8px;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: background 0.2s;
+      font-family: inherit;
+    }
+    .submit-btn:hover { background: #0D47A1; }
+    .submit-btn:active { background: #0A3880; transform: scale(0.99); }
+
+    /* ── Toast ───────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #323232; color: #fff; padding: 10px 20px;
+      border-radius: 20px; font-size: 13px;
+      opacity: 0; transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none; z-index: 9999; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* placeholder fix */
+    .field input::placeholder { color: transparent; }
+    .field textarea::placeholder { color: transparent; }
+  </style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="topbar">
+  <button class="back-btn" onclick="history.back()">&#8592;</button>
+  <h1>Include some details</h1>
+</div>
+
+<!-- Progress -->
+<div class="progress-wrap">
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+  <span class="progress-label">Step 2 of 3</span>
+</div>
+
+<!-- Section Header -->
+<div class="section-header">
+  <div class="category">Cars</div>
+  <div class="sub">Cars</div>
+</div>
+
+<!-- Form Body -->
+<form id="vehicleForm" method="POST" enctype="multipart/form-data" action="{{ url_for('vehicle.upload_vehicle') }}">
+<div class="form-body">
+
+  <!-- ── Vehicle Images ── -->
+  <div class="image-upload-section">
+    <div class="field-label">Vehicle Photos <span>*</span></div>
+    <div class="image-grid" id="imageGrid">
+      <!-- Primary slot -->
+      <div class="img-slot primary" id="slot0">
+        <span class="slot-icon">&#128247;</span>
+        <span class="slot-label">Add Cover<br>Photo</span>
+        <input type="file" name="images" accept="image/*" onchange="handleImage(event,0)" />
+        <span class="primary-badge">COVER</span>
+      </div>
+      <!-- Extra slots -->
+      <div class="img-slot" id="slot1">
+        <span class="slot-icon">&#43;</span>
+        <span class="slot-label">Add Photo</span>
+        <input type="file" name="images" accept="image/*" onchange="handleImage(event,1)" />
+      </div>
+      <div class="img-slot" id="slot2">
+        <span class="slot-icon">&#43;</span>
+        <span class="slot-label">Add Photo</span>
+        <input type="file" name="images" accept="image/*" onchange="handleImage(event,2)" />
+      </div>
+      <div class="img-slot" id="slot3">
+        <span class="slot-icon">&#43;</span>
+        <span class="slot-label">Add Photo</span>
+        <input type="file" name="images" accept="image/*" onchange="handleImage(event,3)" />
+      </div>
+      <div class="img-slot" id="slot4">
+        <span class="slot-icon">&#43;</span>
+        <span class="slot-label">Add Photo</span>
+        <input type="file" name="images" accept="image/*" onchange="handleImage(event,4)" />
+      </div>
+      <div class="img-slot" id="slot5">
+        <span class="slot-icon">&#43;</span>
+        <span class="slot-label">Add Photo</span>
+        <input type="file" name="images" accept="image/*" onchange="handleImage(event,5)" />
+      </div>
+    </div>
+    <p class="upload-tip">&#8505;&nbsp; Add up to 6 photos. First photo is your cover image. Tap a photo to remove it.</p>
+  </div>
+
+  <!-- ── Brand ── -->
+  <div class="field" id="f-brand">
+    <input type="text" id="brand" name="brand" placeholder="Brand" oninput="onInput(this,'f-brand',2)" onblur="validate('f-brand')" maxlength="40" />
+    <label for="brand">Brand <span class="req">*</span></label>
+    <span class="error-msg">Brand is mandatory.</span>
+  </div>
+
+  <!-- ── Model ── -->
+  <div class="field" id="f-model">
+    <input type="text" id="model" name="model" placeholder="Model" oninput="onInput(this,'f-model',1)" onblur="validate('f-model')" maxlength="40" />
+    <label for="model">Model <span class="req">*</span></label>
+    <span class="error-msg">Model is mandatory.</span>
+  </div>
+
+  <!-- ── Year ── -->
+  <div class="field" id="f-year">
+    <input type="number" id="year" name="year" placeholder="Year" min="1980" max="2025"
+           oninput="onInput(this,'f-year',1)" onblur="validate('f-year')" />
+    <label for="year">Year <span class="req">*</span></label>
+    <span class="error-msg">Year is mandatory. (1980–2025)</span>
+  </div>
+
+  <!-- ── Fuel ── -->
+  <div class="field" id="f-fuel">
+    <select id="fuel" name="fuel" onchange="onSelectChange(this,'f-fuel')" onfocus="this.parentNode.querySelector('label').style.top='2px'; this.parentNode.querySelector('label').style.fontSize='11px'; this.parentNode.querySelector('label').style.color='#1565C0'">
+      <option value="" disabled selected></option>
+      <option value="Petrol">Petrol</option>
+      <option value="Diesel">Diesel</option>
+      <option value="CNG">CNG</option>
+      <option value="LPG">LPG</option>
+      <option value="Electric">Electric</option>
+      <option value="Hybrid">Hybrid</option>
+    </select>
+    <label for="fuel">Fuel <span class="req">*</span></label>
+    <span class="select-arrow">&#9662;</span>
+    <span class="error-msg">Fuel type is mandatory.</span>
+  </div>
+
+  <!-- ── Transmission ── -->
+  <div class="toggle-group">
+    <div class="toggle-label">Transmission</div>
+    <div class="toggle-btns">
+      <button type="button" class="toggle-btn active" id="btn-auto" onclick="setTransmission('Automatic')">Automatic</button>
+      <button type="button" class="toggle-btn" id="btn-manual" onclick="setTransmission('Manual')">Manual</button>
+    </div>
+    <input type="hidden" id="transmission" name="transmission" value="Automatic" />
+  </div>
+
+  <!-- ── KM Driven ── -->
+  <div class="field" id="f-km">
+    <input type="number" id="km" name="km" placeholder="KM driven" min="0"
+           oninput="onInput(this,'f-km',1); updateChar('km','km-count',6)" onblur="validate('f-km')" maxlength="6" />
+    <label for="km">KM driven <span class="req">*</span></label>
+    <span class="char-count" id="km-count">0/6</span>
+    <span class="error-msg">KM driven is mandatory. Please complete the required field.</span>
+  </div>
+
+  <!-- ── No. of Owners ── -->
+  <div class="field" id="f-owners">
+    <select id="owners" name="owners" onchange="onSelectChange(this,'f-owners')">
+      <option value="" disabled selected></option>
+      <option value="1">1st Owner</option>
+      <option value="2">2nd Owner</option>
+      <option value="3">3rd Owner</option>
+      <option value="4">4+ Owners</option>
+    </select>
+    <label for="owners">No. of Owners</label>
+    <span class="select-arrow">&#9662;</span>
+  </div>
+
+  <!-- ── Price ── -->
+  <div class="field price-field" id="f-price" style="margin-top:24px;">
+    <div class="price-row">
+      <span class="price-prefix">₹</span>
+      <div class="field price-field" id="f-price-inner" style="flex:1;margin-top:0;">
+        <input type="number" id="price" name="price" placeholder="Price" min="0"
+               oninput="onInput(this,'f-price-inner',1)" onblur="validate('f-price-inner')" />
+        <label for="price">Asking Price <span class="req">*</span></label>
+      </div>
+    </div>
+    <span class="error-msg" style="margin-top:2px;">Asking price is mandatory.</span>
+  </div>
+
+  <div class="check-row">
+    <input type="checkbox" id="negotiable" />
+    <label for="negotiable">Price is negotiable</label>
+  </div>
+
+  <!-- ── Ad Title ── -->
+  <hr class="section-divider" />
+  <div class="section-title">
+    Ad Details
+    <div class="sub-text">Help buyers find your listing faster</div>
+  </div>
+
+  <div class="field" id="f-title">
+    <input type="text" id="adtitle" name="adtitle" placeholder="Ad title" maxlength="64"
+           oninput="onInput(this,'f-title',3); updateChar('adtitle','title-count',64)" onblur="validate('f-title')" />
+    <label for="adtitle" style="color: var(--blue);">Ad title <span class="req">*</span></label>
+    <span class="char-count" id="title-count">0/64</span>
+    <span class="error-msg">Ad title is required (min 3 characters).</span>
+  </div>
+
+  <!-- ── Description ── -->
+  <div class="field" id="f-desc">
+    <textarea id="desc" name="desc" rows="4" placeholder="Description"
+              oninput="onInput(this,'f-desc',10); updateChar('desc','desc-count',500)" onblur="validate('f-desc')" maxlength="500"></textarea>
+    <label for="desc">Describe what you are selling <span class="req">*</span></label>
+    <span class="char-count" id="desc-count">0/500</span>
+    <span class="error-msg">Description is required (min 10 characters).</span>
+    <div style="font-size:11px;color:var(--gray-label);margin-top:6px;">Include condition, features and reason for selling</div>
+  </div>
+
+  <!-- ── Location ── -->
+  <hr class="section-divider" />
+  <div class="section-title">Location</div>
+
+  <div class="field" id="f-city">
+    <input type="text" id="city" name="city" placeholder="City" oninput="onInput(this,'f-city',2)" onblur="validate('f-city')" maxlength="60" />
+    <label for="city">City <span class="req">*</span></label>
+    <span class="error-msg">City is mandatory.</span>
+  </div>
+
+  <div class="field" id="f-state">
+    <select id="state" name="state" onchange="onSelectChange(this,'f-state')">
+      <option value="" disabled selected></option>
+      <option>Andhra Pradesh</option><option>Assam</option><option>Bihar</option>
+      <option>Delhi</option><option>Goa</option><option>Gujarat</option>
+      <option>Haryana</option><option>Himachal Pradesh</option>
+      <option>Jharkhand</option><option>Karnataka</option><option>Kerala</option>
+      <option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option>
+      <option>Meghalaya</option><option>Odisha</option><option>Punjab</option>
+      <option>Rajasthan</option><option>Tamil Nadu</option><option>Telangana</option>
+      <option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option>
+    </select>
+    <label for="state">State <span class="req">*</span></label>
+    <span class="select-arrow">&#9662;</span>
+    <span class="error-msg">State is mandatory.</span>
+  </div>
+
+  <!-- Condition (required but hidden in form body) -->
+  <div class="field" id="f-condition" style="display:none;">
+    <select id="condition" onchange="onSelectChange(this,'f-condition')">
+      <option value="" disabled selected></option>
+      <option value="Excellent">Excellent</option>
+      <option value="Good">Good</option>
+      <option value="Fair">Fair</option>
+      <option value="Poor">Poor</option>
+    </select>
+    <input type="hidden" name="condition" id="condition_hidden" value="Good" />
+  </div>
+
+</div>
+</form>
+
+<!-- Submit Bar -->
+<div class="submit-bar">
+  <button class="submit-btn" onclick="submitForm()">Post Your Ad</button>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  const imgData = {};
+
+  function handleImage(e, idx) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    imgData[idx] = url;
+    renderSlot(idx, url);
+    updateProgress();
+  }
+
+  function renderSlot(idx, url) {
+    const slot = document.getElementById('slot' + idx);
+    // Remove existing preview
+    const old = slot.querySelector('.preview-img');
+    if (old) old.remove();
+    const oldBtn = slot.querySelector('.remove-btn');
+    if (oldBtn) oldBtn.remove();
+    // Add preview
+    const img = document.createElement('img');
+    img.className = 'preview-img';
+    img.src = url;
+    slot.appendChild(img);
+    // Add remove button
+    const btn = document.createElement('button');
+    btn.className = 'remove-btn';
+    btn.innerHTML = '&#10005;';
+    btn.onclick = (ev) => { ev.stopPropagation(); removeImage(idx); };
+    slot.appendChild(btn);
+    // Hide icon + label
+    slot.querySelector('.slot-icon').style.display = 'none';
+    slot.querySelector('.slot-label').style.display = 'none';
+    updateProgress();
+  }
+
+  function removeImage(idx) {
+    delete imgData[idx];
+    const slot = document.getElementById('slot' + idx);
+    const img = slot.querySelector('.preview-img');
+    if (img) img.remove();
+    const btn = slot.querySelector('.remove-btn');
+    if (btn) btn.remove();
+    slot.querySelector('.slot-icon').style.display = '';
+    slot.querySelector('.slot-label').style.display = '';
+    // Reset file input
+    const input = slot.querySelector('input[type=file]');
+    input.value = '';
+    updateProgress();
+  }
+
+  function setTransmission(val) {
+    document.getElementById('transmission').value = val;
+    document.getElementById('btn-auto').classList.toggle('active', val === 'Automatic');
+    document.getElementById('btn-manual').classList.toggle('active', val === 'Manual');
+  }
+
+  function onInput(el, fieldId, minLen) {
+    const field = document.getElementById(fieldId);
+    if (el.value.trim().length >= minLen) {
+      field.classList.remove('error');
+      el.classList.add('has-value');
+    } else {
+      el.classList.remove('has-value');
+    }
+    updateProgress();
+  }
+
+  function onSelectChange(el, fieldId) {
+    const field = document.getElementById(fieldId);
+    if (el.value) {
+      field.classList.remove('error');
+      el.classList.add('has-value');
+      const lbl = field.querySelector('label');
+      lbl.style.top = '2px';
+      lbl.style.fontSize = '11px';
+      lbl.style.color = '#757575';
+    }
+    updateProgress();
+  }
+
+  function validate(fieldId) {
+    const field = document.getElementById(fieldId);
+    if (!field) return true;
+    const input = field.querySelector('input,select,textarea');
+    if (!input) return true;
+    const val = input.value.trim();
+    const minLen = parseInt(input.dataset.min || '1');
+    if (!val || val.length < 1) {
+      field.classList.add('error');
+      return false;
+    }
+    field.classList.remove('error');
+    return true;
+  }
+
+  function updateChar(inputId, countId, max) {
+    const val = document.getElementById(inputId).value;
+    const count = document.getElementById(countId);
+    count.textContent = val.length + '/' + max;
+  }
+
+  function updateProgress() {
+    const filled = [
+      Object.keys(imgData).length > 0,
+      document.getElementById('brand').value.trim().length > 1,
+      document.getElementById('model').value.trim().length > 0,
+      document.getElementById('year').value.trim().length > 0,
+      document.getElementById('fuel').value !== '',
+      document.getElementById('km').value.trim().length > 0,
+      document.getElementById('price').value.trim().length > 0,
+      document.getElementById('adtitle').value.trim().length > 2,
+      document.getElementById('desc').value.trim().length > 9,
+      document.getElementById('city').value.trim().length > 1,
+    ].filter(Boolean).length;
+    const pct = Math.round((filled / 10) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+  }
+
+  function showToast(msg, duration=2800) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), duration);
+  }
+
+  function submitForm() {
+    let valid = true;
+    const required = [
+      { id: 'f-brand', input: 'brand', min: 2 },
+      { id: 'f-model', input: 'model', min: 1 },
+      { id: 'f-year', input: 'year', min: 1 },
+      { id: 'f-fuel', input: 'fuel', min: 1 },
+      { id: 'f-km', input: 'km', min: 1 },
+      { id: 'f-price-inner', input: 'price', min: 1 },
+      { id: 'f-title', input: 'adtitle', min: 3 },
+      { id: 'f-desc', input: 'desc', min: 10 },
+      { id: 'f-city', input: 'city', min: 2 },
+      { id: 'f-state', input: 'state', min: 1 },
+    ];
+
+    let firstError = null;
+    required.forEach(r => {
+      const field = document.getElementById(r.id);
+      const el = document.getElementById(r.input);
+      if (!el) return;
+      const val = el.value.trim();
+      if (val.length < r.min) {
+        field.classList.add('error');
+        if (!firstError) firstError = field;
+        valid = false;
+      } else {
+        field.classList.remove('error');
+      }
+    });
+
+    if (Object.keys(imgData).length === 0) {
+      showToast('⚠ Please add at least one vehicle photo.');
+      valid = false;
+    }
+
+    if (!valid) {
+      if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    // Set condition to Good if not already set
+    document.getElementById('condition_hidden').value = 'Good';
+    
+    // Disable submit button to prevent double submission
+    const btn = document.querySelector('.submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Posting...';
+    
+    // Actually submit the form
+    document.getElementById('vehicleForm').submit();
+  }
+
+  // Float labels on page load for pre-filled fields
+  document.querySelectorAll('.field input, .field select, .field textarea').forEach(el => {
+    el.addEventListener('focus', () => {
+      const lbl = el.parentNode.querySelector('label');
+      if (lbl) { lbl.style.top='2px'; lbl.style.fontSize='11px'; lbl.style.color='#1565C0'; }
+    });
+    el.addEventListener('blur', () => {
+      const lbl = el.parentNode.querySelector('label');
+      if (!lbl) return;
+      if (!el.value) { lbl.style.top=''; lbl.style.fontSize=''; lbl.style.color=''; }
+      else { lbl.style.top='2px'; lbl.style.fontSize='11px'; lbl.style.color='#757575'; }
+    });
+  });
+</script>
+</body>
+</html>

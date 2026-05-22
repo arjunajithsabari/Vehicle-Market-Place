@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Depreciation Calculator{% endblock %}
+{% block content %}
+<div class="container" style="padding:2.5rem 1.5rem 5rem">
+  <div class="section-label">Value Intelligence</div>
+  <h2 class="section-title" style="font-size:2.5rem">DEPRECIATION CALCULATOR</h2>
+  <p style="color:var(--muted);margin-bottom:2.5rem">Know the true market value of any vehicle instantly</p>
+
+  <div class="calc-layout">
+    <div class="calc-panel">
+      <h2>ENTER VEHICLE DETAILS</h2>
+      <form method="POST" action="{{ url_for('calculator') }}" novalidate>
+        <div class="form-grid-2">
+          <div class="form-group"><label>Original Price (₹) *</label><input type="number" name="orig_price" placeholder="1200000" value="{{ request.form.get('orig_price','') }}" required/></div>
+          <div class="form-group"><label>Purchase Year *</label><input type="number" name="year" placeholder="2019" min="1990" max="{{ current_year }}" value="{{ request.form.get('year','') }}" required/></div>
+          <div class="form-group">
+            <label>Fuel Type</label>
+            <select name="fuel_type">{% for f in ['Petrol','Diesel','Electric','CNG','Hybrid'] %}<option {% if request.form.get('fuel_type')==f %}selected{% endif %}>{{ f }}</option>{% endfor %}</select>
+          </div>
+          <div class="form-group">
+            <label>Condition</label>
+            <select name="condition">{% for c in ['Excellent','Good','Fair','Poor'] %}<option {% if request.form.get('condition')==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+          </div>
+          <div class="form-group"><label>Mileage (km)</label><input type="number" name="mileage" placeholder="45000" value="{{ request.form.get('mileage','') }}"/></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full btn-lg">Calculate Value →</button>
+      </form>
+
+      {% if result %}
+      <div class="result-card" style="margin-top:1.5rem">
+        <div class="rc-label">Your Car's Current Market Value</div>
+        <div class="rc-val">₹{{ '{:,.0f}'.format(result.cur_val) }}</div>
+        <div class="rc-sub">After {{ result.age }} year{{ 's' if result.age!=1 }} of use</div>
+      </div>
+      <div class="formula-grid" style="margin-top:1rem">
+        <div class="frow"><span class="fl">You paid</span><span class="fv">₹{{ '{:,.0f}'.format(result.orig) }}</span></div>
+        <div class="frow"><span class="fl">Value lost</span><span class="fv neg">−₹{{ '{:,.0f}'.format(result.dep_amt) }} ({{ result.dep_pct }}%)</span></div>
+        <div class="frow" style="background:rgba(232,255,62,.05)"><span class="fl text-accent">Current worth</span><span class="fv text-accent">₹{{ '{:,.0f}'.format(result.cur_val) }}</span></div>
+        <div class="frow"><span class="fl">Losing per year (avg.)</span><span class="fv neg">−₹{{ '{:,.0f}'.format(result.annual_loss) }}/yr</span></div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="calc-panel">
+      {% if result %}
+      <h2>DEPRECIATION CURVE</h2>
+      <div class="chart-bars-row">
+        {% for y in result.yearly %}
+        <div class="bcol">
+          <div class="bv">{{ (y.value/1000)|round|int }}k</div>
+          <div class="bfill" style="height:{{ ((y.value/result.max_val)*110)|round|int }}px"></div>
+          <div class="byear">{{ y.year }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:1.5rem 0"/>
+      {% else %}
+      <h2>HOW IT WORKS</h2>
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:1.5rem">Fill in the form to see the year-by-year depreciation curve.</p>
+      {% endif %}
+      <h2 style="margin-bottom:1rem">HOW DEPRECIATION WORKS</h2>
+      <div class="formula-grid">
+        <div class="frow"><span class="fl">Loss in 1st year</span><span class="fv">15% of original price</span></div>
+        <div class="frow"><span class="fl">Loss each year after</span><span class="fv">10% per year</span></div>
+        <div class="frow"><span class="fl">Extra loss for high mileage</span><span class="fv neg">up to 5% more</span></div>
+        <div class="frow"><span class="fl">Poor condition car</span><span class="fv neg">loses 10% more</span></div>
+        <div class="frow"><span class="fl">Excellent condition car</span><span class="fv" style="color:var(--success)">loses 2% less</span></div>
+        <div class="frow"><span class="fl">Electric vehicle</span><span class="fv neg">loses 3% more</span></div>
+        <div class="frow"><span class="fl">Lowest possible value</span><span class="fv">20% of original price</span></div>
+      </div>
+      <div style="background:rgba(232,255,62,.08);padding:1rem;border-radius:.5rem;margin-top:1rem;font-size:.85rem;color:var(--muted);border-left:3px solid var(--accent)">
+        <strong style="color:var(--text)">💡 Example:</strong> A car bought for ₹10 lakh loses ₹1.5 lakh in year 1. After 5 years, it loses another ₹4 lakh. Final value depends on condition & mileage.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+{% block title %}{{ v.brand }} {{ v.model }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding:2.5rem 1.5rem 5rem">
+
+  <a href="{{ url_for('marketplace') }}" class="back-link">← Back to Marketplace</a>
+
+  <!-- Vehicle Image Carousel -->
+  {% if images and images|length > 0 %}
+  <div style="margin:1.5rem 0;border-radius:8px;overflow:hidden;background:#f5f5f5;position:relative">
+    <!-- Main Image -->
+    <div style="position:relative;width:100%;max-height:400px;overflow:hidden;background:#f5f5f5">
+      <img id="carousel-main" src="/{{ images[0].image_path }}" 
+           alt="{{ v.brand }} {{ v.model }}"
+           style="width:100%;height:auto;display:block;max-height:400px;object-fit:cover;transition:opacity 0.3s ease;cursor:pointer"
+           onclick="openFullscreen()"/>
+    </div>
+    
+    <!-- Navigation Arrows (only show if more than 1 image) -->
+    {% if images|length > 1 %}
+    <div style="position:absolute;top:50%;left:1rem;transform:translateY(-50%);z-index:10">
+      <button type="button" onclick="prevImage()" style="background:#fff;border:none;border-radius:50%;width:40px;height:40px;cursor:pointer;font-size:1.5rem;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.1);hover:{background:#f0f0f0}">
+        ‹
+      </button>
+    </div>
+    <div style="position:absolute;top:50%;right:1rem;transform:translateY(-50%);z-index:10">
+      <button type="button" onclick="nextImage()" style="background:#fff;border:none;border-radius:50%;width:40px;height:40px;cursor:pointer;font-size:1.5rem;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.1)">
+        ›
+      </button>
+    </div>
+    {% endif %}
+    
+    <!-- Fullscreen Button -->
+    <div style="position:absolute;top:1rem;right:1rem;z-index:10">
+      <button type="button" onclick="openFullscreen()" style="background:#fff;border:none;border-radius:6px;width:40px;height:40px;cursor:pointer;font-size:1.2rem;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.1)">
+        ⛶
+      </button>
+    </div>
+    
+    <!-- Image Counter -->
+    {% if images|length > 1 %}
+    <div style="position:absolute;bottom:1rem;right:1rem;background:rgba(0,0,0,0.6);color:#fff;padding:0.5rem 1rem;border-radius:4px;font-size:0.875rem">
+      <span id="carousel-counter">1</span> / {{ images|length }}
+    </div>
+    {% endif %}
+    
+    <!-- Thumbnail Strip (for more than 1 image) -->
+    {% if images|length > 1 %}
+    <div style="display:flex;gap:0.5rem;padding:0.75rem;background:#fafafa;overflow-x:auto;border-top:1px solid #e0e0e0">
+      {% for img in images %}
+      <img class="carousel-thumbnail" onclick="goToImage({{ loop.index0 }})" 
+           src="/{{ img.image_path }}" 
+           alt="Image {{ loop.index }}"
+           style="width:60px;height:60px;object-fit:cover;border-radius:4px;cursor:pointer;border:2px solid transparent;transition:all 0.2s;opacity:{% if loop.index0 == 0 %}1{% else %}0.6{% endif %}" 
+           data-index="{{ loop.index0 }}"/>
+      {% endfor %}
+    </div>
+    {% endif %}
+    
+  </div>
+  {% elif v.image_path %}
+  <!-- Fallback to single image from vehicles.image_path (backward compatibility) -->
+  <div style="margin:1.5rem 0;border-radius:8px;overflow:hidden;background:#f5f5f5">
+    <img src="/{{ v.image_path }}" 
+         alt="{{ v.brand }} {{ v.model }}"
+         style="width:100%;height:auto;display:block;max-height:400px;object-fit:cover;cursor:pointer"
+         onclick="openFullscreen()"/>
+  </div>
+  {% endif %}
+
+  <!-- Fullscreen Modal -->
+  <div id="fullscreen-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.95);z-index:9999;flex-direction:column;align-items:center;justify-content:center">
+    <!-- Close Button -->
+    <button type="button" onclick="closeFullscreen()" style="position:absolute;top:1rem;right:1rem;background:none;border:none;color:#fff;font-size:2rem;cursor:pointer;z-index:10000;width:50px;height:50px;display:flex;align-items:center;justify-content:center">
+      ✕
+    </button>
+
+    <!-- Full Image -->
+    <img id="fullscreen-image" src="" alt="Full screen image" style="max-width:95vw;max-height:95vh;object-fit:contain;"/>
+
+    <!-- Navigation Arrows -->
+    <button type="button" onclick="prevImageFullscreen()" style="position:absolute;left:1rem;top:50%;transform:translateY(-50%);background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:50%;width:50px;height:50px;cursor:pointer;font-size:2rem;display:flex;align-items:center;justify-content:center;transition:background 0.2s;z-index:10000" onmouseover="this.style.background='rgba(255,255,255,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">
+      ‹
+    </button>
+    <button type="button" onclick="nextImageFullscreen()" style="position:absolute;right:1rem;top:50%;transform:translateY(-50%);background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:50%;width:50px;height:50px;cursor:pointer;font-size:2rem;display:flex;align-items:center;justify-content:center;transition:background 0.2s;z-index:10000" onmouseover="this.style.background='rgba(255,255,255,0.3)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'">
+      ›
+    </button>
+
+    <!-- Image Counter -->
+    <div style="position:absolute;bottom:1.5rem;color:#fff;font-size:1rem;background:rgba(0,0,0,0.5);padding:0.5rem 1rem;border-radius:4px">
+      <span id="fullscreen-counter">1</span> / {{ images|length if images else 1 }}
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <div class="detail-hero">
+    <div class="d-info">
+      <h1>{{ v.brand }} {{ v.model }}</h1>
+      <p>{{ v.year }} · {{ v.fuel_type }} · {{ '{:,}'.format(v.mileage_km) }} km · {{ v.location or 'India' }}</p>
+      <div class="d-prices">
+        <div class="dp"><label>Asking Price</label><div class="dv y">₹{{ '{:,.0f}'.format(ask) }}</div></div>
+        <div class="dp"><label>Original Price</label><div class="dv dim">₹{{ '{:,.0f}'.format(v.orig_price) }}</div></div>
+        <div class="dp"><label>Depreciated</label><div class="dv r">−{{ dep_pct }}%</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="scard"><div class="sl">Age</div><div class="sv">{{ age }} yr{{ 's' if age != 1 }}</div></div>
+    <div class="scard"><div class="sl">Condition</div><div class="sv">{{ v.condition }}</div></div>
+    <div class="scard"><div class="sl">Fuel Type</div><div class="sv">{{ v.fuel_type }}</div></div>
+    <div class="scard"><div class="sl">Mileage</div><div class="sv">{{ '{:,}'.format(v.mileage_km) }} km</div></div>
+    <div class="scard"><div class="sl">Market Value</div><div class="sv" style="color:var(--success)">₹{{ '{:,.0f}'.format(cur_val) }}</div></div>
+    <div class="scard"><div class="sl">Value Retained</div><div class="sv text-accent">{{ ret_pct }}%</div></div>
+  </div>
+
+  <!-- Depreciation Chart -->
+  <div class="chart-panel">
+    <h4>DEPRECIATION CURVE</h4>
+    <div class="chart-bars-row">
+      {% for y in yearly %}
+      <div class="bcol">
+        <div class="bv">{{ (y.value / 1000)|round|int }}k</div>
+        <div class="bfill" style="height:{{ ((y.value / max_val) * 110)|round|int }}px"></div>
+        <div class="byear">'{{ y.year|string|slice(2)|join }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Description -->
+  {% if v.description %}
+  <div class="desc-box">
+    <h4>DESCRIPTION</h4>
+    <p>{{ v.description }}</p>
+  </div>
+  {% endif %}
+
+  <!-- Seller Info -->
+  <div class="seller-box">
+    <h4>SELLER INFORMATION</h4>
+    <div class="info-rows">
+      <div class="irow"><span class="il">📍 Location</span><span class="iv">{{ v.location or '—' }}</span></div>
+      <div class="irow"><span class="il">👤 Seller</span><span class="iv">{{ v.seller_name or 'Private Seller' }}</span></div>
+      {% if current_user %}
+      <div class="irow"><span class="il">📞 Phone</span><span class="iv">{{ v.seller_phone or '—' }}</span></div>
+      <div class="irow"><span class="il">📧 Email</span><span class="iv">{{ v.seller_email or '—' }}</span></div>
+      {% else %}
+      <div class="irow"><span class="il">📞 Contact</span><span class="iv"><a href="{{ url_for('signin') }}" class="text-accent">Sign in to view contact details</a></span></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="detail-actions">
+    {% if current_user %}
+      <a class="btn btn-primary btn-lg" href="tel:{{ v.seller_phone }}">📞 Call Seller</a>
+      {% if session.get('user_id') == v.user_id %}
+      <form method="POST" action="{{ url_for('delete_vehicle', vid=v.id) }}" onsubmit="return confirm('Remove this listing?')">
+        <button type="submit" class="btn btn-danger">🗑 Remove Listing</button>
+      </form>
+      {% endif %}
+    {% else %}
+      <a class="btn btn-primary btn-lg" href="{{ url_for('signin') }}">Sign In to Contact</a>
+    {% endif %}
+    <a class="btn btn-ghost btn-lg" href="{{ url_for('marketplace') }}">← Back</a>
+  </div>
+
+  <!-- Carousel Script -->
+  <script>
+    let currentImageIndex = 0;
+    const totalImages = {{ images|length if images else 0 }};
+    const imageList = {{ images|tojson if images else '[]' }};
+    
+    function updateCarousel() {
+      if (totalImages === 0) return;
+      const img = imageList[currentImageIndex];
+      document.getElementById('carousel-main').src = '/' + img.image_path;
+      document.getElementById('carousel-counter').textContent = currentImageIndex + 1;
+      
+      // Update thumbnails
+      document.querySelectorAll('.carousel-thumbnail').forEach((thumb, idx) => {
+        thumb.style.opacity = idx === currentImageIndex ? '1' : '0.6';
+        thumb.style.borderColor = idx === currentImageIndex ? '#007acc' : 'transparent';
+      });
+    }
+    
+    function nextImage() {
+      if (totalImages <= 1) return;
+      currentImageIndex = (currentImageIndex + 1) % totalImages;
+      updateCarousel();
+    }
+    
+    function prevImage() {
+      if (totalImages <= 1) return;
+      currentImageIndex = (currentImageIndex - 1 + totalImages) % totalImages;
+      updateCarousel();
+    }
+    
+    function goToImage(index) {
+      currentImageIndex = index;
+      updateCarousel();
+    }
+
+    // Fullscreen Functions
+    function openFullscreen() {
+      const modal = document.getElementById('fullscreen-modal');
+      const img = imageList[currentImageIndex];
+      document.getElementById('fullscreen-image').src = '/' + img.image_path;
+      document.getElementById('fullscreen-counter').textContent = currentImageIndex + 1;
+      modal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeFullscreen() {
+      const modal = document.getElementById('fullscreen-modal');
+      modal.style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    function nextImageFullscreen() {
+      if (totalImages <= 1) return;
+      currentImageIndex = (currentImageIndex + 1) % totalImages;
+      const img = imageList[currentImageIndex];
+      document.getElementById('fullscreen-image').src = '/' + img.image_path;
+      document.getElementById('fullscreen-counter').textContent = currentImageIndex + 1;
+      updateCarousel();
+    }
+
+    function prevImageFullscreen() {
+      if (totalImages <= 1) return;
+      currentImageIndex = (currentImageIndex - 1 + totalImages) % totalImages;
+      const img = imageList[currentImageIndex];
+      document.getElementById('fullscreen-image').src = '/' + img.image_path;
+      document.getElementById('fullscreen-counter').textContent = currentImageIndex + 1;
+      updateCarousel();
+    }
+    
+    // Keyboard navigation
+    document.addEventListener('keydown', function(e) {
+      const modal = document.getElementById('fullscreen-modal');
+      if (modal.style.display === 'flex') {
+        if (e.key === 'ArrowRight') nextImageFullscreen();
+        if (e.key === 'ArrowLeft') prevImageFullscreen();
+        if (e.key === 'Escape') closeFullscreen();
+      } else {
+        if (e.key === 'ArrowRight') nextImage();
+        if (e.key === 'ArrowLeft') prevImage();
+      }
+    });
+
+    // Close fullscreen on outside click
+    document.getElementById('fullscreen-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeFullscreen();
+    });
+  </script>
+
+</div>
+{% endblock %}

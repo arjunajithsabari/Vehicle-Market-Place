@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="hero-grid"></div>
+    <div class="hero-orb orb1"></div>
+    <div class="hero-orb orb2"></div>
+    <div class="hero-orb orb3"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-eyebrow"><span class="pulse-dot"></span>India's Smartest Vehicle Marketplace</div>
+    <h1 class="hero-h1">
+      <span class="line-dim">FIND YOUR</span>
+      <span class="line-accent">PERFECT</span>
+      DRIVE
+    </h1>
+    <p class="hero-desc">Buy and sell vehicles with confidence. Our built-in depreciation engine tells you exactly what every vehicle is worth — before you spend a rupee.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('marketplace') }}">🚗 Browse Vehicles</a>
+      <a class="btn btn-secondary btn-lg" href="{{ url_for('vehicle.upload_vehicle') }}">💰 Sell Your Vehicle</a>
+      <a class="btn btn-ghost btn-lg" href="{{ url_for('calculator') }}">📊 Try Calculator</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hs-val">{{ listing_count }}+</div><div class="hs-label">Live Listings</div></div>
+    <div class="hero-stat"><div class="hs-val">18K+</div><div class="hs-label">Happy Buyers</div></div>
+    <div class="hero-stat"><div class="hs-val">98%</div><div class="hs-label">Accurate Valuation</div></div>
+    <div class="hero-stat"><div class="hs-val">₹0</div><div class="hs-label">Listing Fee</div></div>
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section class="section features-section">
+  <div class="container">
+    <div class="section-label">Why AutoVault</div>
+    <div class="section-title">BUILT FOR SMART<br>VEHICLE BUYERS</div>
+    <p class="section-sub">We combine marketplace tools with financial intelligence so you never overpay or undersell again.</p>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon">📉</div><h3>Depreciation Intelligence</h3><p>Our algorithm factors age, mileage, fuel type, condition, and market trends to give you the real current value of any vehicle.</p></div>
+      <div class="feat-card"><div class="feat-icon">🔍</div><h3>Smart Search & Filter</h3><p>Filter by brand, fuel, price range, age, and condition. Find exactly what you're looking for in seconds.</p></div>
+      <div class="feat-card"><div class="feat-icon">🆓</div><h3>Free Listings</h3><p>List your vehicle for free — no hidden charges, no subscription. Fill in the details and go live instantly.</p></div>
+      <div class="feat-card"><div class="feat-icon">🔒</div><h3>Secure Platform</h3><p>bcrypt-encrypted passwords, server-side validation, and MySQL-backed data storage for maximum security.</p></div>
+      <div class="feat-card"><div class="feat-icon">📱</div><h3>Fully Responsive</h3><p>Browse, list, and calculate on your phone, tablet, or desktop with a seamless experience.</p></div>
+      <div class="feat-card"><div class="feat-icon">⚡</div><h3>EV Ready</h3><p>Dedicated Electric Vehicle support with battery-adjusted depreciation models and specialised filters.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section class="section how-section">
+  <div class="container">
+    <div class="section-label">How It Works</div>
+    <div class="section-title">THREE SIMPLE STEPS</div>
+    <div class="steps-grid">
+      <div class="step-item"><div class="step-num">01</div><h3>Create Account</h3><p>Sign up free in under 30 seconds. No credit card needed.</p></div>
+      <div class="step-item"><div class="step-num">02</div><h3>Browse or List</h3><p>Search verified listings or post yours with our smart listing tool.</p></div>
+      <div class="step-item"><div class="step-num">03</div><h3>Value Verified</h3><p>Use our calculator to confirm fair pricing before any deal.</p></div>
+      <div class="step-item"><div class="step-num">04</div><h3>Connect & Close</h3><p>Contact sellers directly. No middlemen, no commission.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<section class="section cta-section">
+  <div class="container" style="text-align:center">
+    <div class="section-label">Get Started Today</div>
+    <h2 class="section-title">READY TO FIND<br><span class="text-accent">YOUR NEXT CAR?</span></h2>
+    <p class="section-sub" style="margin:1rem auto 2.5rem">Join thousands of smart buyers and sellers across India who trust AutoVault.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('signup') }}">Create Free Account</a>
+      <a class="btn btn-secondary btn-lg" href="{{ url_for('vehicle.upload_vehicle') }}">💰 Sell Your Vehicle</a>
+      <a class="btn btn-ghost btn-lg" href="{{ url_for('marketplace') }}">Browse Listings →</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

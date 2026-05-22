@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}List Your Vehicle{% endblock %}
+{% block content %}
+<div class="container" style="padding:2.5rem 1.5rem 5rem">
+  <div class="section-label">Sell your vehicle</div>
+  <h2 class="section-title" style="font-size:2.5rem">LIST YOUR VEHICLE</h2>
+  <p style="color:var(--muted);margin-bottom:2.5rem">Free listing · No commission · Go live in minutes</p>
+
+  <div class="list-layout">
+    <div class="list-panel">
+      <h2>VEHICLE DETAILS</h2>
+      <form method="POST" action="{{ url_for('list_vehicle') }}" novalidate id="list-form">
+        <div class="form-grid-2">
+          <div class="form-group"><label>Brand *</label><input type="text" name="brand" id="l-brand" placeholder="e.g. Toyota" required oninput="livePreview()"/></div>
+          <div class="form-group"><label>Model *</label><input type="text" name="model" id="l-model" placeholder="e.g. Innova Crysta" required oninput="livePreview()"/></div>
+          <div class="form-group"><label>Year *</label><input type="number" name="year" id="l-year" placeholder="2021" min="1990" max="2025" required oninput="livePreview()"/></div>
+          <div class="form-group">
+            <label>Fuel Type</label>
+            <select name="fuel_type" id="l-fuel" onchange="livePreview()">
+              {% for f in ['Petrol','Diesel','Electric','CNG','Hybrid'] %}<option>{{ f }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group"><label>Mileage (km)</label><input type="number" name="mileage" id="l-mil" placeholder="35000" oninput="livePreview()"/></div>
+          <div class="form-group">
+            <label>Condition</label>
+            <select name="condition" id="l-cond" onchange="livePreview()">
+              {% for c in ['Excellent','Good','Fair','Poor'] %}<option>{{ c }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group"><label>Original Price (₹) *</label><input type="number" name="orig_price" id="l-orig" placeholder="1200000" required oninput="livePreview()"/></div>
+          <div class="form-group"><label>Asking Price (₹)</label><input type="number" name="ask_price" id="l-ask" placeholder="Leave blank for auto" oninput="livePreview()"/></div>
+          <div class="form-group">
+            <label>Vehicle Icon</label>
+            <select name="emoji" id="l-emoji" onchange="livePreview()">
+              <option value="🚗">🚗 Car</option><option value="🚙">🚙 SUV</option>
+              <option value="🏎️">🏎️ Sports Car</option><option value="🚕">🚕 Sedan</option>
+              <option value="🛻">🛻 Pickup</option><option value="🏍️">🏍️ Motorcycle</option>
+              <option value="🛵">🛵 Scooter</option><option value="⚡">⚡ Electric</option>
+              <option value="🚌">🚌 Van / Bus</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Location / City</label><input type="text" name="location" id="l-loc" placeholder="Bengaluru" oninput="livePreview()"/></div>
+        </div>
+        <div class="form-group"><label>Description</label><textarea name="description" id="l-desc" rows="3" placeholder="Service history, modifications, accidents, reason for selling…" oninput="livePreview()"></textarea></div>
+        <button type="submit" class="btn btn-primary btn-full btn-lg">🚀 Publish Listing</button>
+      </form>
+    </div>
+
+    <div>
+      <div class="preview-panel">
+        <h2>LIVE PREVIEW</h2>
+        <div class="prev-card">
+          <div class="pc-emoji" id="p-emoji">🚗</div>
+          <div class="pc-title" id="p-title">Your Vehicle</div>
+          <div class="pc-price" id="p-price">₹—</div>
+          <div class="pc-dep" id="p-dep">Estimated value after depreciation</div>
+          <div class="pc-tags" id="p-tags"></div>
+        </div>
+      </div>
+      <div class="dep-est-panel">
+        <h2>DEPRECIATION ESTIMATE</h2>
+        <div id="dep-est-body"><p style="color:var(--muted);font-size:.875rem">Fill in vehicle details to see the estimate.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function fmt(n){return '₹'+Number(n).toLocaleString('en-IN')}
+async function livePreview(){
+  const brand=document.getElementById('l-brand').value;
+  const model=document.getElementById('l-model').value;
+  const year=parseInt(document.getElementById('l-year').value)||0;
+  const fuel=document.getElementById('l-fuel').value;
+  const mil=parseInt(document.getElementById('l-mil').value)||0;
+  const cond=document.getElementById('l-cond').value;
+  const orig=parseFloat(document.getElementById('l-orig').value)||0;
+  const ask=parseFloat(document.getElementById('l-ask').value)||0;
+  const emoji=document.getElementById('l-emoji').value;
+
+  document.getElementById('p-emoji').textContent=emoji;
+  document.getElementById('p-title').textContent=(brand||'Brand')+' '+(model||'Model');
+
+  if(orig&&year){
+    try{
+      const r=await fetch(`/api/depreciation?orig_price=${orig}&year=${year}&fuel_type=${fuel}&condition=${cond}&mileage=${mil}`);
+      const d=await r.json();
+      const disp=ask||d.cur_val;
+      document.getElementById('p-price').textContent=fmt(disp);
+      document.getElementById('p-dep').textContent=`Market value: ${fmt(d.cur_val)} (−${d.dep_pct}%)`;
+      document.getElementById('dep-est-body').innerHTML=`
+        <div class="formula-grid">
+          <div class="frow"><span class="fl">Original Price</span><span class="fv">${fmt(orig)}</span></div>
+          <div class="frow"><span class="fl">Depreciation</span><span class="fv neg">−${d.dep_pct}%</span></div>
+          <div class="frow" style="background:rgba(232,255,62,.05)"><span class="fl text-accent">Market Value</span><span class="fv text-accent">${fmt(d.cur_val)}</span></div>
+        </div>`;
+    }catch(e){}
+  }
+  const tags=[fuel,cond,year].filter(Boolean);
+  document.getElementById('p-tags').innerHTML=tags.map(t=>`<span class="vtag">${t}</span>`).join('');
+}
+</script>
+{% endblock %}

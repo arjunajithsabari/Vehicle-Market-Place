@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Ad Posted Successfully{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 4rem 1.5rem; text-align: center; min-height: 80vh; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+
+  <!-- Success Icon -->
+  <div style="font-size: 80px; margin-bottom: 1.5rem; color: #2E7D32;">✓</div>
+
+  <!-- Title -->
+  <h1 style="font-size: 2rem; color: #212121; margin-bottom: 0.5rem;">
+    Ad Posted Successfully!
+  </h1>
+
+  <!-- Subtitle -->
+  <p style="font-size: 1.1rem; color: #757575; margin-bottom: 2rem;">
+    Your vehicle listing is now live and visible to potential buyers.
+  </p>
+
+  <!-- Info Box -->
+  <div style="background: #F5F5F5; padding: 1.5rem; border-radius: 8px; max-width: 500px; margin-bottom: 2rem;">
+    <div style="text-align: left;">
+      <p style="margin: 0.5rem 0; color: #424242;">
+        <strong>✓</strong> Your ad has been posted to the marketplace
+      </p>
+      <p style="margin: 0.5rem 0; color: #424242;">
+        <strong>✓</strong> Buyers can now see your listing
+      </p>
+      <p style="margin: 0.5rem 0; color: #424242;">
+        <strong>✓</strong> You'll receive messages from interested buyers
+      </p>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+    <a href="{{ url_for('marketplace') }}" class="btn" style="
+      display: inline-block;
+      padding: 12px 24px;
+      background: #1565C0;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background 0.2s;
+    " onmouseover="this.style.background='#0D47A1'" onmouseout="this.style.background='#1565C0'">
+      Browse Marketplace
+    </a>
+    
+    <a href="{{ url_for('my_listings') }}" class="btn" style="
+      display: inline-block;
+      padding: 12px 24px;
+      background: #BDBDBD;
+      color: #212121;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background 0.2s;
+    " onmouseover="this.style.background='#9E9E9E'" onmouseout="this.style.background='#BDBDBD'">
+      View My Listings
+    </a>
+  </div>
+
+  <!-- Secondary Action -->
+  <p style="margin-top: 2rem; color: #757575; font-size: 0.9rem;">
+    <a href="{{ url_for('vehicle.upload_vehicle') }}" style="color: #1565C0; text-decoration: none; font-weight: 600;">
+      Post another vehicle →
+    </a>
+  </p>
+
+</div>
+
+<style>
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>{% block title %}AutoVault{% endblock %} – Vehicle Marketplace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ═══════════ NAVBAR ═══════════ -->
+<nav id="navbar">
+  <a class="nav-logo" href="{{ url_for('home') }}"><span class="lo1">Auto</span><span class="lo2">Vault</span></a>
+  <div class="nav-links">
+    <a class="nav-link {% if request.endpoint=='home' %}active{% endif %}" href="{{ url_for('home') }}">Home</a>
+    <a class="nav-link {% if request.endpoint=='marketplace' %}active{% endif %}" href="{{ url_for('marketplace') }}">Marketplace</a>
+    <a class="nav-link {% if request.endpoint=='calculator' %}active{% endif %}" href="{{ url_for('calculator') }}">Calculator</a>
+    <a class="nav-link {% if request.endpoint=='about' %}active{% endif %}" href="{{ url_for('about') }}">About</a>
+    <a class="nav-link {% if request.endpoint=='contact' %}active{% endif %}" href="{{ url_for('contact') }}">Contact</a>
+    <a class="nav-link {% if request.endpoint=='feedback' %}active{% endif %}" href="{{ url_for('feedback') }}">Feedback</a>
+  </div>
+  <div class="nav-actions">
+    {% if current_user %}
+      <a class="nav-user" href="{{ url_for('my_listings') }}">
+        <div class="avatar">{{ current_user[0].upper() }}</div>
+        <span class="uname">{{ current_user }}</span>
+      </a>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('signout') }}">Sign Out</a>
+    {% else %}
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('signin') }}">Sign In</a>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('signup') }}">Sign Up</a>
+    {% endif %}
+  </div>
+  <button class="nav-hamburger" id="hamburger" onclick="toggleMobileMenu()">☰</button>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="{{ url_for('home') }}" onclick="toggleMobileMenu()">Home</a>
+  <a href="{{ url_for('marketplace') }}" onclick="toggleMobileMenu()">Marketplace</a>
+  <a href="{{ url_for('calculator') }}" onclick="toggleMobileMenu()">Calculator</a>
+  <a href="{{ url_for('about') }}" onclick="toggleMobileMenu()">About</a>
+  <a href="{{ url_for('contact') }}" onclick="toggleMobileMenu()">Contact</a>
+  <a href="{{ url_for('feedback') }}" onclick="toggleMobileMenu()">Feedback</a>
+  {% if current_user %}
+    <a href="{{ url_for('my_listings') }}" onclick="toggleMobileMenu()">My Listings</a>
+    <a href="{{ url_for('signout') }}" onclick="toggleMobileMenu()">Sign Out</a>
+  {% else %}
+    <a href="{{ url_for('signin') }}" onclick="toggleMobileMenu()">Sign In</a>
+    <a href="{{ url_for('signup') }}" onclick="toggleMobileMenu()">Sign Up</a>
+  {% endif %}
+</div>
+
+<!-- ═══════════ FLASH MESSAGES ═══════════ -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-wrap">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">
+          <span>{{ message }}</span>
+          <button onclick="this.parentElement.remove()">✕</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ═══════════ PAGE CONTENT ═══════════ -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="nav-logo"><span class="lo1">Auto</span><span class="lo2">Vault</span></div>
+      <p>India's smartest vehicle marketplace with built-in depreciation intelligence.</p>
+    </div>
+    <div class="footer-links">
+      <div class="fl-col">
+        <h4>Platform</h4>
+        <a href="{{ url_for('marketplace') }}">Marketplace</a>
+        <a href="{{ url_for('list_vehicle') }}">List Vehicle</a>
+        <a href="{{ url_for('calculator') }}">Calculator</a>
+      </div>
+      <div class="fl-col">
+        <h4>Company</h4>
+        <a href="{{ url_for('about') }}">About</a>
+        <a href="{{ url_for('contact') }}">Contact</a>
+        <a href="{{ url_for('feedback') }}">Feedback</a>
+      </div>
+      <div class="fl-col">
+        <h4>Account</h4>
+        {% if current_user %}
+          <a href="{{ url_for('my_listings') }}">My Listings</a>
+          <a href="{{ url_for('signout') }}">Sign Out</a>
+        {% else %}
+          <a href="{{ url_for('signin') }}">Sign In</a>
+          <a href="{{ url_for('signup') }}">Sign Up</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© {{ current_year }} AutoVault · BCA Final Year Project · Koshys Institute of Management Studies, Bengaluru</p>
+    <p>Developed by <strong>Arjun Ajith</strong> · Guide: <strong>Ms. Swetha E</strong></p>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
